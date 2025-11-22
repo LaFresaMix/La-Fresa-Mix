@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>La Fresa Mix Radio — Neón Verde (Pro)</title>
+<style>
+  /* ----------------- RESET & BASE ----------------- */
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,ui-sans-serif,system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  html,body{height:100%;background:#020a06;color:#eafaf1;-webkit-font-smoothing:antialiased;}
+  a{color:inherit}
+  button{font:inherit;cursor:pointer}
+
+  /* ----------------- PALETA NEÓN VERDE ----------------- */
+  :root{
+    --bg:#030a06;
+    --panel:rgba(255,255,255,0.02);
+    --glass: rgba(0,0,0,0.45);
+    --neon1:#00ff9d;
+    --neon2:#00c47d;
+    --accent: linear-gradient(90deg,var(--neon1),var(--neon2));
+    --radius:16px;
+    --shadow: 0 20px 60px rgba(0,0,0,0.7);
+    --glow: 0 0 26px rgba(0,255,157,0.10), 0 0 48px rgba(0,196,125,0.06);
+  }
+
+  /* ----------------- LAYOUT ----------------- */
+  .page{max-width:1180px;margin:26px auto;padding:20px;display:grid;gap:18px;}
+  header{display:flex;align-items:center;gap:14px;padding:16px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02);box-shadow:var(--shadow);justify-content:center;}
+  .logo{width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#001; font-weight:800; font-size:26px; box-shadow:var(--glow)}
+  header h1{color:var(--neon1);font-size:1.2rem;margin:0}
+  header p{margin:0;opacity:.9;color:rgba(230,255,240,0.85)}
+
+  .top-grid{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+
+  .card{padding:16px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.006));border:1px solid rgba(255,255,255,0.02);box-shadow:var(--shadow)}
+
+  /* ----------------- PLAYER ----------------- */
+  .player-row{display:flex;gap:18px;align-items:center}
+  .play-circle{width:100px;height:100px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(255,255,255,0.04),rgba(255,255,255,0.01));border:2px solid rgba(0,255,157,0.08);box-shadow:0 14px 48px rgba(0,0,0,.6)}
+  .play-btn{width:86px;height:86px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#001;font-weight:800;font-size:30px;border:none;box-shadow:var(--glow)}
+  .play-btn.playing{transform:scale(1.04)}
+
+  .track-meta h2{margin:0;color:var(--neon1);font-size:1.05rem}
+  .track-meta p{margin:0;opacity:.9;color:rgba(225,255,240,0.9)}
+
+  /* visual "bars" (moving when playing) */
+  .visualizer{margin-top:14px;height:74px;display:flex;gap:6px;align-items:end}
+  .vbar{ width:8px;background:linear-gradient(180deg,var(--neon1),var(--neon2));border-radius:6px; transform-origin:bottom; transition:height .08s linear; box-shadow:0 0 12px rgba(0,255,157,0.06)}
+
+  .controls{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+
+  .btn-ghost{padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#eafaf1}
+  .btn-primary{padding:10px 14px;border-radius:10px;border:none;background:var(--accent);color:#001;font-weight:700;box-shadow:var(--glow)}
+
+  /* ----------------- RIGHT PANEL (DJs) ----------------- */
+  .side-panel{display:flex;flex-direction:column;gap:12px}
+  .dj-compact{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,0.006),rgba(255,255,255,0.002));border-left:4px solid rgba(0,255,157,0.06);cursor:pointer;transition:transform .18s ease}
+  .dj-compact:hover{transform:translateY(-6px)}
+  .dj-avatar{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(0,255,157,0.06);background:linear-gradient(135deg,rgba(0,255,157,0.08),rgba(0,196,125,0.04))}
+  .dj-compact div strong{display:block}
+
+  /* full DJs grid (hidden by default, opened when Ver todos) */
+  .dj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+  .dj-card{padding:12px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.008),rgba(255,255,255,0.004));border:1px solid rgba(255,255,255,0.02);transition:transform .16s}
+  .dj-card:hover{transform:translateY(-6px)}
+  .dj-card img{width:100%;height:140px;object-fit:cover;border-radius:10px;display:block}
+
+  /* ----------------- CHAT ----------------- */
+  .chat-box{height:240px;overflow:auto;padding:10px;border-radius:10px;background:linear-gradient(180deg,rgba(0,0,0,0.36),rgba(0,0,0,0.18));border:1px solid rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:8px}
+  .bubble{max-width:82%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,0.45)}
+  .bubble.me{align-self:flex-end;background:linear-gradient(90deg,var(--neon1),var(--neon2));color:#001;border-bottom-right-radius:4px;}
+  .bubble.other{align-self:flex-start;background:rgba(255,255,255,0.03);color:#eafaf1;border-bottom-left-radius:4px;}
+
+/* ----------------- DEDICATORIA GLOBAL (TOP BANNER) ----------------- */
+.ded-banner{
+    position:fixed;
+    top:15px;                        /* ⬆️ La sube a la parte superior */
+    left:50%;
+    transform:translateX(-50%);
+    min-width:300px;
+    max-width:900px;
+    width:90%;
+    z-index:3000;
+    display:none;
+}
+
+.ded-card{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 18px;
+    border-radius:16px;
+    background:rgba(0,255,157,0.20); /* 💡 Más clara */
+    backdrop-filter:blur(8px);        /* 🔥 Efecto vidrio */
+    box-shadow:0 8px 20px rgba(0,255,157,0.35);
+    color:#000;
+    font-weight:700;
+}
+
+.ded-info{
+    flex:1;
+}
+
+.ded-progress{
+    width:180px;
+    height:8px;
+    border-radius:999px;
+    background:rgba(0,0,0,0.15);
+    overflow:hidden;
+}
+
+.ded-progress .inner{
+    height:100%;
+    background:rgba(255,255,255,0.40);
+    transform-origin:left;
+    transition:width 1s linear;
+}
+
+/* Responsive para celulares */
+@media(max-width:600px){
+    .ded-banner{
+        top:10px;
+        width:95%;
+    }
+    .ded-progress{
+        display:none; /* Oculta barra de progreso en pantallas pequeñas */
+    }
+}
+
+
+  /* ----------------- ADMIN MODAL ----------------- */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:2000}
+  .modal{width:720px;max-width:96%;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.006));padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.02);box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 8px 0;color:var(--neon1)}
+
+  .input, textarea, select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);background:rgba(0,0,0,0.28);color:#eafaf1;outline:none}
+  .row{display:flex;gap:8px}
+  .col{flex:1}
+
+  /* ----------------- DJ INFO MODAL ----------------- */
+  .info-modal .modal-inner{display:flex;gap:12px;align-items:flex-start}
+  .info-modal img{width:160px;height:140px;object-fit:cover;border-radius:12px}
+
+  /* ----------------- RESPONSIVE ----------------- */
+  @media (max-width:980px){.top-grid{grid-template-columns:1fr}.side-panel{display:none}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+  <div class="page" role="main" aria-label="La Fresa Mix Radio">
+
+    <header>
+      <div class="logo" aria-hidden="true">🍓</div>
+      <div>
+        <h1>La Fresa Mix Radio</h1>
+        <p style="opacity:.85">El ritmo que mueve la ciudad — En vivo desde Colombia</p>
+      </div>
+    </header>
+
+    <div class="top-grid">
+      <!-- PLAYER + PROGRAMACION -->
+      <section class="card" aria-label="Reproductor y programación">
+        <!-- audio element (stream intacto) -->
+        <audio id="radio" src="https://stream.zeno.fm/txgx4dnnc4xuv" preload="none"></audio>
+
+        <div class="player-row">
+          <div class="play-circle">
+            <button id="playButton" class="play-btn" aria-pressed="false" aria-label="Reproducir">▶</button>
+          </div>
+
+          <div class="track-meta" style="flex:1;min-width:220px">
+            <h2 id="trackTitle">La Fresa Mix Radio</h2>
+            <p id="trackStatus">Conectando al stream...</p>
+
+            <div class="visualizer" id="visualizer" aria-hidden="true">
+              <div class="vbar" style="height:18px"></div>
+              <div class="vbar" style="height:30px"></div>
+              <div class="vbar" style="height:46px"></div>
+              <div class="vbar" style="height:28px"></div>
+              <div class="vbar" style="height:16px"></div>
+            </div>
+
+            <div class="controls">
+              <button id="toggleDJsBtn" class="btn-ghost" aria-expanded="false">👀 Ver programación</button>
+              <a class="btn-ghost" href="https://wa.me/573136551342?text=Hola%20FreseoMix!%20Quiero%20hacer%20una%20dedicatoria" target="_blank" rel="noopener noreferrer">💬 Solicitar por WhatsApp</a>
+              <button id="openAdminBtn" class="btn-ghost">🔒 Admin</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DJ actual (visible al entrar) -->
+        <div style="margin-top:14px" class="dj-actual card" aria-live="polite">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:13px;color:rgba(230,255,240,0.9)">EN VIVO AHORA</div>
+              <div id="currentDJName" style="font-weight:800;font-size:1.05rem;color:var(--neon1)">—</div>
+              <div id="currentDJDesc" style="font-size:13px;opacity:.9">—</div>
+            </div>
+            <div style="text-align:right">
+              <div class="muted" style="opacity:.85;font-size:13px">Calificación</div>
+              <div id="currentRating" style="font-weight:800">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Programación completa (toggle) -->
+        <div id="djSection" class="card" style="display:none;margin-top:16px">
+          <strong>🎧 Programación / DJs</strong>
+          <div id="djGrid" class="dj-grid" style="margin-top:12px"></div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT PANEL -->
+      <aside class="side-panel card" aria-label="Panel lateral">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>📻 DJs</strong>
+          <small style="opacity:.8">Horario</small>
+        </div>
+
+        <div id="compactDJs" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <!-- DJ compact entries injected here -->
+        </div>
+
+        <button id="showAllBtn" class="btn-primary" style="margin-top:8px">Ver todos</button>
+
+        <div style="margin-top:12px">
+          <strong>🔊 Estado</strong>
+          <p id="connStatus" style="margin-top:8px;opacity:.9">Comprobando...</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- CHAT + EXTRAS -->
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:18px">
+      <div>
+        <div class="card">
+          <h3 style="margin:0 0 10px 0">💬 Chat en vivo</h3>
+          <input id="username" class="input" placeholder="Tu nombre..." style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);background:rgba(0,0,0,0.28);color:#eafaf1;margin-bottom:8px">
+          <div id="chatBox" class="chat-box" role="log" aria-live="polite"></div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <input id="message" class="input" placeholder="Escribe tu mensaje..." style="flex:1">
+            <button id="sendBtn" class="btn-primary">📨</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <strong>📅 Próximos eventos</strong>
+          <ul style="margin-top:10px;opacity:.95">
+            <li>Viernes: EL HIJO DE PELUCA VS SANTIAGO DJ — 21:00</li>
+            <li>Sábado: DJ Invitado — 22:00</li>
+          </ul>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <strong>📲 Contacto</strong>
+          <p style="margin-top:8px;opacity:.9">¿Quieres sonar en la radio? Pide por WhatsApp.</p>
+          <a class="btn-primary" href="https://wa.me/573136551342?text=Hola%20FreseoMix!" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;margin-top:10px">WhatsApp</a>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <strong>🔧 Estado</strong>
+          <p id="connStatusSmall" style="margin-top:8px;opacity:.9">—</p>
+        </div>
+      </aside>
+    </div>
+
+    <footer style="text-align:center;margin-top:10px;opacity:.85">© <span id="year"></span> La Fresa Mix Radio — Música para todos</footer>
+  </div>
+
+  <!-- DEDICATORIA GLOBAL BANNER (mostrado solo por admin) -->
+  <div id="dedBanner" class="ded-banner" role="region" aria-live="assertive" style="display:none">
+    <div class="ded-card">
+      <div class="ded-info" id="dedText">DE — PARA — MENSAJE</div>
+      <div class="ded-progress"><div class="inner" id="dedInner" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL (contraseña cliente; para producción usar Firebase Auth) -->
+  
+  <div id="adminModal" class="modal-backdrop" style="display:none;align-items:center;justify-content:center">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <h3 id="adminTitle">Panel Admin</h3>
+
+      <div id="adminLogin">
+        <label style="opacity:.9">Email de administrador</label>
+        <input id="adminEmail" class="input" type="email" placeholder="admin@tudominio.com" style="margin-top:8px"/>
+        <label style="opacity:.9;margin-top:8px">Contraseña</label>
+        <input id="adminPwd" class="input" type="password" placeholder="Contraseña" style="margin-top:8px"/>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button id="adminSignIn" class="btn-primary">Entrar</button>
+          <button id="adminClose" class="btn-ghost">Cancelar</button>
+        </div>
+        <div style="margin-top:8px;font-size:13px;opacity:.85">Si prefieres usar la antigua contraseña local usa el campo: <code id="legacyNote">TU_PASS_ADMIN_123</code></div>
+      </div>
+
+      <div id="adminPanel" style="display:none;margin-top:12px">
+        <strong>Funciones admin</strong>
+
+        <div style="margin-top:8px">
+          <label style="opacity:.9">Poner DJ en vivo</label>
+          <select id="selectDJ" class="input" style="margin-top:8px"></select>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="setLiveDJ" class="btn-primary">Poner en vivo</button>
+            <button id="logoutBtn" class="btn-ghost">Cerrar sesión</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label style="opacity:.9">Enviar dedicatoria global (60s)</label>
+          <div class="row" style="margin-top:8px">
+            <input id="dedFrom" placeholder="DE (nombre)" class="input col">
+            <input id="dedTo" placeholder="PARA (nombre)" class="input col">
+          </div>
+          <textarea id="dedMessage" class="input" placeholder="MENSAJE..." style="margin-top:8px;min-height:90px"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="sendGlobalDed" class="btn-primary">Enviar (60s)</button>
+            <button id="sendPushDed" class="btn-ghost">Enviar sin banner</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DJ INFO MODAL -->
+  <div id="djInfoBackdrop" class="modal-backdrop" style="display:none;align-items:center;justify-content:center">
+    <div class="modal info-modal" role="dialog" aria-modal="true">
+      <div class="modal-inner">
+        <img id="djInfoImg" src="" alt="DJ">
+        <div style="flex:1">
+          <h3 id="djInfoName"></h3>
+          <p id="djInfoDesc" style="opacity:.9"></p>
+          <div style="margin-top:10px">
+            <div style="font-size:13px;opacity:.85">Califica al DJ:</div>
+            <div id="ratingStars" style="display:flex;gap:6px;margin-top:6px"></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px">
+        <button id="closeDjInfo" class="btn-ghost">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ================== Datos de DJs (ejemplo) ==================
+   Puedes cambiar imágenes por URLs públicas o Firebase Storage.
+   Incluí la imagen que subiste para probar: /mnt/data/5e63cd33-3839-42c8-a90f-aea262a557a3.png
+=========================================================== */
+const DJs = [
+  { id:'peluca', name:'EL HIJO DE PELUCA', img:'/mnt/data/5e63cd33-3839-42c8-a90f-aea262a557a3.png', desc:'Freseo, ritmo urbano, mezclas en vivo desde Medellín.' },
+  { id:'santiago', name:'SANTIAGO DJ', img:'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=60', desc:'Perreo-exótico y éxitos para la pista.' },
+  { id:'kenta', name:'KENTA', img:'https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800&q=60', desc:'Party y hits internacionales.' },
+  { id:'invitado', name:'DJ INVITADO', img:'https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb?w=800&q=60', desc:'Sorpresas y mezclas especiales.' }
+];
+
+/* ====== Estado inicial ====== */
+let adminMode = false;
+const ADMIN_CODE = 'TU_PASS_ADMIN_123'; // cámbiala cuando lo subas (o pide que integre Firebase Auth)
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ====== RENDER Compact DJ list (right panel) ====== */
+function renderCompactDJs(){
+  const c = document.getElementById('compactDJs');
+  c.innerHTML = '';
+  DJs.slice(0,4).forEach(d=>{
+    const el = document.createElement('div');
+    el.className='dj-compact';
+    el.innerHTML = `<div class="dj-avatar"><img src="${d.img}" alt="${d.name}" style="width:100%;height:100%;border-radius:10px;object-fit:cover"></div>
+                    <div><strong>${d.name}</strong><small style="display:block;opacity:.9">Programa</small></div>`;
+    el.addEventListener('click',()=> openDjInfo(d));
+    c.appendChild(el);
+  });
+}
+renderCompactDJs();
+
+/* ====== RENDER full grid (Ver todos) ====== */
+function renderFullGrid(){
+  const grid = document.getElementById('djGrid');
+  grid.innerHTML = '';
+  DJs.forEach(d=>{
+    const card = document.createElement('div');
+    card.className='dj-card';
+    card.innerHTML = `<img src="${d.img}" alt="${d.name}"><div style="padding-top:8px"><strong>${d.name}</strong><div style="font-size:13px;opacity:.85">${d.desc}</div></div>`;
+    card.addEventListener('click', ()=> openDjInfo(d));
+    grid.appendChild(card);
+  });
+}
+
+/* ====== DJ info modal (with rating controls) ====== */
+function openDjInfo(dj){
+  document.getElementById('djInfoImg').src = dj.img;
+  document.getElementById('djInfoName').textContent = dj.name;
+  document.getElementById('djInfoDesc').textContent = dj.desc;
+  // rating stars
+  const rs = document.getElementById('ratingStars');
+  rs.innerHTML = '';
+  for(let i=1;i<=5;i++){
+    const s = document.createElement('button');
+    s.className='btn-ghost';
+    s.style.padding='6px';
+    s.textContent = '⭐';
+    s.addEventListener('click', ()=> submitRating(dj.id,i));
+    rs.appendChild(s);
+  }
+  document.getElementById('djInfoBackdrop').style.display = 'flex';
+}
+document.getElementById('closeDjInfo').addEventListener('click', ()=> document.getElementById('djInfoBackdrop').style.display='none');
+
+/* ====== Toggle section "Ver programación" & "Ver todos" ====== */
+document.getElementById('toggleDJsBtn').addEventListener('click', ()=>{
+  const s = document.getElementById('djSection');
+  const show = s.style.display !== 'block';
+  if(show){ renderFullGrid(); s.style.display='block'; } else { s.style.display='none'; }
+  document.getElementById('toggleDJsBtn').setAttribute('aria-expanded', String(show));
+});
+document.getElementById('showAllBtn').addEventListener('click', ()=>{ document.getElementById('djSection').style.display='block'; renderFullGrid(); window.scrollTo({top: document.getElementById('djSection').offsetTop - 80, behavior:'smooth'}); });
+
+/* ====== Player: play/pause + visualizer (fake react to sound when playing) ====== */
+const radio = document.getElementById('radio');
+const playBtn = document.getElementById('playButton');
+const visualBars = Array.from(document.querySelectorAll('.vbar'));
+
+playBtn.addEventListener('click', togglePlay);
+function togglePlay(){
+  if(radio.paused){
+    radio.play().then(()=> {
+      playBtn.classList.add('playing'); playBtn.textContent='⏸';
+      document.getElementById('trackStatus').textContent = '🔊 Reproduciendo · En vivo';
+      startFakeVisualizer();
+    }).catch(e=>{
+      alert('Autoplay bloqueado. Toca el botón para reproducir.');
+    });
+  } else {
+    radio.pause();
+    playBtn.classList.remove('playing'); playBtn.textContent='▶';
+    document.getElementById('trackStatus').textContent = '⏸️ Pausado';
+    stopFakeVisualizer();
+  }
+}
+
+/* Fake visualizer: animar barras */
+let visInterval = null;
+
+function startFakeVisualizer(){
+  if(visInterval) clearInterval(visInterval);
+  visInterval = setInterval(()=>{
+    visualBars.forEach(b=>{
+      const h = 10 + Math.floor(Math.random() * 60);
+      b.style.height = h + "px";
+    });
+  }, 90);
+}
+
+function stopFakeVisualizer(){
+  if(visInterval) clearInterval(visInterval);
+  visualBars.forEach(b=> b.style.height = "8px");
+}
+
+
+/* ====== DEDICATORIA GLOBAL (solo admin puede crear) ====== */
+const dedBanner = document.getElementById('dedBanner');
+const dedInner = document.getElementById('dedInner');
+function showGlobalDed(from,to,msg, durationSec=60){
+  const txt = `DE: ${from} — PARA: ${to} — ${msg}`;
+  document.getElementById('dedText').textContent = txt;
+  dedBanner.style.display = 'block';
+  // progress handling (synchronized via start timestamp if DB used)
+  const start = Date.now();
+  function tick(){
+    const elapsed = Math.floor((Date.now()-start)/1000);
+    const rem = Math.max(0, durationSec - elapsed);
+    const pct = Math.max(0, (rem/durationSec)*100);
+    dedInner.style.width = pct + '%';
+    if(rem<=0){ dedBanner.style.display='none'; dedInner.style.width='100%'; } else { requestAnimationFrame(tick); }
+  }
+  tick();
+}
+
+/* ====== ADMIN modal logic (client-side) ====== */
+const adminModal = document.getElementById('adminModal');
+const adminEnter = document.getElementById('adminEnter');
+const adminClose = document.getElementById('adminClose');
+const adminPass = document.getElementById('adminPass');
+
+document.getElementById('openAdminBtn').addEventListener('click', ()=> {
+  adminModal.style.display = 'flex';
+  document.getElementById('adminLogin').style.display='block';
+  document.getElementById('adminPanel').style.display='none';
+});
+
+adminClose.addEventListener('click', ()=> { adminModal.style.display='none'; adminPass.value=''; });
+
+adminEnter.addEventListener('click', ()=>{
+  const val = (adminPass.value || '').trim();
+  if(val === ADMIN_CODE){
+    adminMode = true;
+    // switch to admin panel
+    document.getElementById('adminLogin').style.display='none';
+    document.getElementById('adminPanel').style.display='block';
+    populateAdminSelect();
+    alert('Autenticado: modo admin activado');
+  } else {
+    alert('Contraseña incorrecta');
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  adminMode = false;
+  adminModal.style.display='none';
+  document.getElementById('adminPass').value='';
+  alert('Sesión admin cerrada');
+});
+
+/* populate selectDJ */
+function populateAdminSelect(){
+  const sel = document.getElementById('selectDJ');
+  sel.innerHTML='';
+  DJs.forEach(d=>{
+    const opt = document.createElement('option');
+    opt.value = d.id; opt.textContent = d.name;
+    sel.appendChild(opt);
+  });
+}
+
+/* set live DJ (admin) */
+document.getElementById('setLiveDJ').addEventListener('click', ()=>{
+  if(!adminMode) return alert('Solo admin');
+  const id = document.getElementById('selectDJ').value;
+  const dj = DJs.find(x=>x.id===id);
+  if(!dj) return;
+  setCurrentDJ(dj);
+  alert('DJ puesto en vivo: ' + dj.name);
+  // optionally push change to your backend/Firebase here
+});
+
+/* admin send global dedicatoria */
+document.getElementById('sendGlobalDed').addEventListener('click', ()=>{
+  if(!adminMode) return alert('Solo admin');
+  const from = (document.getElementById('dedFrom').value || 'DJ').trim();
+  const to = (document.getElementById('dedTo').value || 'Para').trim();
+  const msg = (document.getElementById('dedMessage').value || '').trim();
+  if(!msg) return alert('Escribe mensaje');
+  // set banner for everyone (if you have Firebase you'd push it and clients would listen)
+  showGlobalDed(from,to,msg,60);
+});
+
+/* send push-only ded (no banner) */
+document.getElementById('sendPushDed').addEventListener('click', ()=>{
+  if(!adminMode) return alert('Solo admin');
+  const from = (document.getElementById('dedFrom').value || 'DJ').trim();
+  const to = (document.getElementById('dedTo').value || 'Para').trim();
+  const msg = (document.getElementById('dedMessage').value || '').trim();
+  if(!msg) return alert('Escribe mensaje');
+  alert('Dedicatoria enviada como push (demo). En producción: enviar a DB o webhook.');
+});
+
+/* ====== Current DJ handling (show on load) ====== */
+// By default, show first DJ as current until a backend overrides it
+function setCurrentDJ(dj){
+  document.getElementById('currentDJName').textContent = dj.name;
+  document.getElementById('currentDJDesc').textContent = dj.desc;
+  // show rating placeholder (you can compute real average from DB)
+  document.getElementById('currentRating').textContent = '— ★';
+  // update compact list highlight (optional)
+  // store as current in localStorage so page reload remembers (demo)
+  localStorage.setItem('currentDJ', dj.id);
+}
+// init current dj from local storage or default
+(function initCurrent(){
+  const id = localStorage.getItem('currentDJ') || DJs[0].id;
+  const dj = DJs.find(d=>d.id===id) || DJs[0];
+  setCurrentDJ(dj);
+})();
+
+/* ====== Ratings (demo: pushes to localStorage or could call DB) ====== */
+function submitRating(djId, val){
+  // store simple aggregated rating in localStorage (demo)
+  const key = 'ratings_'+djId;
+  const data = JSON.parse(localStorage.getItem(key) || '[]');
+  data.push({v:val, t:Date.now()});
+  localStorage.setItem(key, JSON.stringify(data));
+  alert('Gracias por calificar!'); 
+  // update current rating display if this is current DJ
+  const cur = localStorage.getItem('currentDJ') || '';
+  if(cur === djId) updateCurrentRatingDisplay(djId);
+}
+
+function updateCurrentRatingDisplay(djId){
+  const key = 'ratings_'+djId;
+  const arr = JSON.parse(localStorage.getItem(key) || '[]');
+  if(!arr.length){ document.getElementById('currentRating').textContent = 'Sin calificaciones'; return; }
+  const sum = arr.reduce((s,o)=>s+o.v,0);
+  const avg = (sum/arr.length).toFixed(2);
+  document.getElementById('currentRating').textContent = `${avg} ★ (${arr.length})`;
+}
+
+/* ====== Rating control used from modal (submitRating) ====== */
+
+/* ====== Utility: open DJ info modal when clicking compact DJ or grid ====== */
+function openDjInfo(dj){
+  document.getElementById('djInfoImg').src = dj.img;
+  document.getElementById('djInfoName').textContent = dj.name;
+  document.getElementById('djInfoDesc').textContent = dj.desc;
+  // create rating stars inside modal
+  const container = document.getElementById('ratingStars');
+  container.innerHTML = '';
+  for(let i=1;i<=5;i++){
+    const btn = document.createElement('button');
+    btn.className='btn-ghost';
+    btn.style.padding='6px';
+    btn.textContent='⭐';
+    btn.addEventListener('click', ()=> submitRating(dj.id,i));
+    container.appendChild(btn);
+  }
+  document.getElementById('djInfoBackdrop').style.display='flex';
+}
+document.getElementById('djInfoBackdrop').addEventListener('click', (e)=> { if(e.target===document.getElementById('djInfoBackdrop')) document.getElementById('djInfoBackdrop').style.display='none'; });
+
+/* ====== Render full grid and compact on load ====== */
+function renderAll(){
+  renderFullGrid(); renderCompactDJs();
+}
+renderAll();
+
+/* ====== small helpers ====== */
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ====== Disable local dedications for non-admin (users must use WhatsApp) ======
+   We intentionally removed local dedicatoria buttons for users — only admin can send global dedications.
+   Users can request by WhatsApp using the existing link in UI.
+*/
+
+/* ====== Optional: prefill admin select on modal open (persist state) ====== */
+document.getElementById('adminEnter').addEventListener('click', ()=>{
+  if(document.getElementById('adminPass').value === ADMIN_CODE){
+    // after auth UI manipulated above, also populate select
+    populateAdminSelect();
+  }
+});
+
+/* ====== Demo: when page loads, mark compact DJs click handlers to open info ====== */
+(function linkCompactDJs(){
+  const c = document.getElementById('compactDJs');
+  c.innerHTML = '';
+  DJs.slice(0,4).forEach(d=>{
+    const el = document.createElement('div');
+    el.className='dj-compact';
+    el.innerHTML = `<div class="dj-avatar"><img src="${d.img}" alt="${d.name}" style="width:100%;height:100%;border-radius:10px;object-fit:cover"></div>
+                    <div><strong>${d.name}</strong><small style="display:block;opacity:.9">Programa</small></div>`;
+    el.addEventListener('click', ()=> openDjInfo(d));
+    c.appendChild(el);
+  });
+})();
+
+/* ====== Connection status check (small ping) ====== */
+(function checkStream(){
+  const test = new Audio();
+  test.src = radio.src;
+  test.preload = 'metadata';
+  let ok = false;
+  test.addEventListener('canplay', ()=> { ok=true; document.getElementById('connStatus').textContent='Conectado'; document.getElementById('connStatusSmall').textContent='Conectado'; });
+  test.addEventListener('error', ()=> { if(!ok) { document.getElementById('connStatus').textContent='Desconectado'; document.getElementById('connStatusSmall').textContent='Desconectado'; }});
+  try{ test.load(); } catch(e){}
+})();
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc, collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+  // === CONFIG: ajusta si necesitas otro proyecto ===
+  const firebaseConfig = {
+    apiKey: "AIzaSyAWMGtuNjZWbEJrl4CKd3hd6QtV6d9vU7M",
+    authDomain: "fresiita-8cf6e.firebaseapp.com",
+    projectId: "fresiita-8cf6e",
+    storageBucket: "fresiita-8cf6e.firebasestorage.app",
+    messagingSenderId: "339892196064",
+    appId: "1:339892196064:web:a202429f98543be9593685"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  // UI elements
+  const chatBox = document.getElementById("chatBox");
+  const messageInput = document.getElementById("message");
+  const usernameInput = document.getElementById("username");
+  const sendBtn = document.getElementById("sendBtn");
+
+  const dedBanner = document.getElementById('dedBanner');
+  const dedTextEl = document.getElementById('dedText');
+  const dedInner = document.getElementById('dedInner');
+
+  const currentDJName = document.getElementById('currentDJName');
+  const currentDJDesc = document.getElementById('currentDJDesc');
+  const currentRating = document.getElementById('currentRating');
+
+  // Admin UI
+  const adminModal = document.getElementById('adminModal');
+  const adminSignIn = document.getElementById('adminSignIn');
+  const adminClose = document.getElementById('adminClose');
+  const adminPanel = document.getElementById('adminPanel');
+  const adminLogin = document.getElementById('adminLogin');
+  const adminEmail = document.getElementById('adminEmail');
+  const adminPwd = document.getElementById('adminPwd');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const selectDJ = document.getElementById('selectDJ');
+  const setLiveDJBtn = document.getElementById('setLiveDJ');
+  const sendGlobalDedBtn = document.getElementById('sendGlobalDed');
+  const sendPushDedBtn = document.getElementById('sendPushDed');
+
+  // Collections / docs
+  const chatCol = collection(db, 'chatMensajes');
+  const djsCol = collection(db, 'djs'); // we'll store DJ docs here
+  const metaDoc = doc(db, 'meta', 'current'); // holds currentDJ id and dedicatoria active doc id
+  const dedCol = collection(db, 'dedicatorias'); // dedications history
+
+  // --- Helper: escape html ---
+  function escapeHtml(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  // ================= CHAT (Firestore) =================
+  // query messages ordered by time
+  const chatQuery = query(chatCol, orderBy('tiempo', 'asc'));
+  onSnapshot(chatQuery, snapshot => {
+    chatBox.innerHTML = '';
+    snapshot.forEach(docSnap => {
+      const m = docSnap.data();
+      const el = document.createElement('div');
+      el.className = 'bubble ' + ((m.usuario === usernameInput.value) ? 'me' : 'other');
+      el.innerHTML = `<strong style="display:block;font-size:13px;margin-bottom:4px">${escapeHtml(m.usuario)}</strong>
+                      <div style="font-size:14px">${escapeHtml(m.texto)}</div>
+                      <div style="font-size:11px;opacity:.6;margin-top:6px">${m.tiempo && m.tiempo.toDate ? m.tiempo.toDate().toLocaleTimeString() : ''}</div>`;
+      chatBox.appendChild(el);
+    });
+    chatBox.scrollTop = chatBox.scrollHeight;
+  });
+
+  sendBtn.addEventListener('click', async ()=> {
+    const usuario = (usernameInput.value || '').trim();
+    const texto = (messageInput.value || '').trim();
+    if(!usuario || !texto) return alert('Escribe tu nombre y mensaje');
+    await addDoc(chatCol, { usuario, texto, tiempo: serverTimestamp() });
+    messageInput.value = '';
+  });
+  messageInput.addEventListener('keydown', (e)=> { if(e.key==='Enter') sendBtn.click(); });
+
+  // ================= CURRENT DJ (realtime via Firestore doc) =================
+  // Listen to meta/current doc
+  onSnapshot(metaDoc, snap => {
+    const data = snap.exists() ? snap.data() : {};
+    if(data.currentDJ){
+      // fetch dj doc
+      getDoc(doc(db, 'djs', data.currentDJ)).then(djDoc => {
+        if(djDoc.exists()){
+          const dj = djDoc.data();
+          currentDJName.textContent = dj.name || '—';
+          currentDJDesc.textContent = dj.desc || '—';
+          // update rating display via subcollection listener
+          listenRatingsForDJ(djDoc.id);
+        }
+      });
+    } else {
+      currentDJName.textContent = '—';
+      currentDJDesc.textContent = '—';
+      currentRating.textContent = '—';
+    }
+    // dedicatoria handling if present
+    if(data.activeDed){
+      // fetch ded doc
+      getDoc(doc(db, 'dedicatorias', data.activeDed)).then(dedDoc => {
+        if(dedDoc.exists()){
+          const d = dedDoc.data();
+          showDedFromDoc(d);
+        }
+      });
+    } else {
+      // hide banner
+      hideDedBanner();
+    }
+  });
+
+  // function to set current DJ (admin)
+  async function setCurrentDJById(djId){
+    await setDoc(metaDoc, { currentDJ: djId }, { merge: true });
+  }
+  // wire admin button later
+  setLiveDJBtn?.addEventListener('click', async ()=>{
+    const id = selectDJ.value;
+    if(!id) return alert('Selecciona un DJ');
+    await setCurrentDJById(id);
+    alert('DJ puesto en vivo: ' + id);
+  });
+
+  // ================= DEDICATORIA (realtime) =================
+  // admin sends dedicatoria: create doc in dedicatorias and set meta.current.activeDed
+  sendGlobalDedBtn?.addEventListener('click', async ()=>{
+    const from = (document.getElementById('dedFrom').value || 'DJ').trim();
+    const to = (document.getElementById('dedTo').value || 'Para').trim();
+    const msg = (document.getElementById('dedMessage').value || '').trim();
+    if(!msg) return alert('Escribe mensaje');
+    // create ded doc with durationSeconds
+    const duration = 60;
+    const refDoc = await addDoc(dedCol, { from, to, msg, createdAt: serverTimestamp(), duration });
+    // set activeDed in meta
+    await setDoc(metaDoc, { activeDed: refDoc.id }, { merge: true });
+  });
+
+  // send push-only (no banner) -> just create doc (history) but do not set activeDed
+  sendPushDedBtn?.addEventListener('click', async ()=>{
+    const from = (document.getElementById('dedFrom').value || 'DJ').trim();
+    const to = (document.getElementById('dedTo').value || 'Para').trim();
+    const msg = (document.getElementById('dedMessage').value || '').trim();
+    if(!msg) return alert('Escribe mensaje');
+    await addDoc(dedCol, { from, to, msg, createdAt: serverTimestamp(), duration: 0 });
+    alert('Dedicatoria guardada (sin banner)');
+  });
+
+  // Listen to dedicatorias collection for new ones that are active? Instead we rely on metaDoc.activeDed handled above
+  // show ded banner from doc data
+  let dedTimer = null;
+  function showDedFromDoc(d){
+    dedTextEl.textContent = `DE: ${d.from} — PARA: ${d.to} — ${d.msg}`;
+    dedBanner.style.display = 'block';
+    // start progress synchronized using createdAt if present
+    const startMs = d.createdAt && d.createdAt.toMillis ? d.createdAt.toMillis() : Date.now();
+    const duration = d.duration || 60;
+    // clear existing timer
+    if(dedTimer) { cancelAnimationFrame(dedTimer); dedTimer = null; }
+    function tick(){
+      const elapsed = (Date.now() - startMs) / 1000;
+      const rem = Math.max(0, duration - elapsed);
+      const pct = Math.max(0, (rem/duration)*100);
+      dedInner.style.width = pct + '%';
+      if(rem <= 0){ hideDedBanner(); return; }
+      dedTimer = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  function hideDedBanner(){
+    dedBanner.style.display = 'none';
+    dedInner.style.width = '100%';
+    if(dedTimer){ cancelAnimationFrame(dedTimer); dedTimer=null; }
+  }
+
+  // allow clearing activeDed when expires: watch meta.activeDed and ded collection? We will set meta.activeDed=null after duration automatically client-side on admin clients only
+  // (To ensure cleanup, admin should call action or cloud function; here we do a simple client observer)
+  onSnapshot(dedCol, snapshot=>{}); // keep listener active for security rules real-time
+
+  // ================= DJ RATING (per-DJ subcollection) =================
+  // Listen ratings for current DJ id
+  let ratingsUnsub = null;
+  function listenRatingsForDJ(djId){
+    if(!djId) return;
+    // unsubscribe previous
+    if(ratingsUnsub) ratingsUnsub();
+    const ratingsCol = collection(db, 'djs', djId, 'ratings');
+    const q = query(ratingsCol, orderBy('createdAt','asc'));
+    ratingsUnsub = onSnapshot(q, snap => {
+      const arr = [];
+      snap.forEach(s=> arr.push(s.data()));
+      if(!arr.length){ currentRating.textContent = 'Sin calificaciones'; return; }
+      const sum = arr.reduce((s,o)=>s+ (o.value||0), 0);
+      const avg = (sum/arr.length).toFixed(2);
+      currentRating.textContent = `${avg} ★ (${arr.length})`;
+    });
+  }
+
+  // function to submit rating (used from DJ modal)
+  window.submitRatingRealtime = async function(djId, val){
+    if(!djId) return alert('DJ no válido');
+    await addDoc(collection(db, 'djs', djId, 'ratings'), { value: val, createdAt: serverTimestamp() });
+    alert('Gracias por calificar!');
+  }
+
+  // ================= ADMIN AUTH (Firebase Auth) =================
+  // When admin sign in button clicked -> sign in with email/password
+  adminSignIn?.addEventListener('click', async ()=>{
+    const email = (adminEmail.value || '').trim();
+    const pwd = (adminPwd.value || '').trim();
+    if(!email || !pwd) return alert('Email y contraseña requeridos');
+    try{
+      const userCred = await signInWithEmailAndPassword(auth, email, pwd);
+      // check admin rights: we'll check a document meta/admins listing allowed emails or uids
+      const adminListDoc = await getDoc(doc(db, 'meta', 'admins'));
+      let allowed = false;
+      if(adminListDoc.exists()){
+        const data = adminListDoc.data();
+        const emails = data.emails || [];
+        const uids = data.uids || [];
+        if(emails.includes(userCred.user.email) || uids.includes(userCred.user.uid)) allowed = true;
+      } else {
+        // fallback: allow the signed in user (first admin) and write admin doc
+        allowed = true;
+        await setDoc(doc(db,'meta','admins'), { emails: [userCred.user.email], uids: [userCred.user.uid] });
+      }
+      if(!allowed){
+        alert('Tu cuenta no está autorizada como admin.');
+        await signOut(auth);
+        return;
+      }
+      // show admin panel
+      adminLogin.style.display = 'none';
+      adminPanel.style.display = 'block';
+      // populate DJ select from djs collection
+      populateAdminDJs();
+      alert('Autenticado: modo admin activado');
+    }catch(err){
+      console.error(err);
+      alert('Error autenticando: '+err.message);
+    }
+  });
+
+  adminClose?.addEventListener('click', ()=> { adminModal.style.display='none'; });
+
+  logoutBtn?.addEventListener('click', async ()=>{
+    await signOut(auth);
+    adminModal.style.display='none';
+    adminLogin.style.display='block';
+    adminPanel.style.display='none';
+    alert('Sesión admin cerrada');
+  });
+
+  // onAuthStateChanged handle UI if already logged in
+  onAuthStateChanged(auth, async (user)=>{
+    if(user){
+      // check admin doc
+      const adminListDoc = await getDoc(doc(db,'meta','admins'));
+      let allowed=false;
+      if(adminListDoc.exists){
+        const data = adminListDoc.data();
+        const emails = data.emails||[];
+        const uids = data.uids||[];
+        if(emails.includes(user.email) || uids.includes(user.uid)) allowed=true;
+      }
+      if(allowed){
+        adminLogin.style.display='none';
+        adminPanel.style.display='block';
+        populateAdminDJs();
+      } else {
+        // sign out if not allowed
+        await signOut(auth);
+      }
+    }
+  });
+
+  // populate admin select with DJs from local DJs array in page or from djs collection
+  async function populateAdminDJs(){
+    selectDJ.innerHTML='';
+    // first try to read from 'djs' collection
+    const snap = await getDocs(djsCol);
+    if(!snap.empty){
+      snap.forEach(d => {
+        const data = d.data();
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = data.name || d.id;
+        selectDJ.appendChild(opt);
+      });
+    } else {
+      // fallback: use embedded DJs from page (global DJs variable)
+      if(window.DJs && window.DJs.length){
+        window.DJs.forEach(d => {
+          (async ()=>{
+            // ensure DJ doc exists in Firestore
+            const djRef = doc(db, 'djs', d.id);
+            await setDoc(djRef, { name: d.name, img: d.img, desc: d.desc }, { merge: true });
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = d.name;
+            selectDJ.appendChild(opt);
+          })();
+        });
+      }
+    }
+  }
+
+  // wire openAdminBtn to open modal
+  document.getElementById('openAdminBtn')?.addEventListener('click', ()=>{
+    adminModal.style.display = 'flex';
+    adminLogin.style.display = 'block';
+    adminPanel.style.display = 'none';
+  });
+
+  // also allow rating function from DJ info modal: override existing submitRating to use realtime function
+  window.submitRating = function(djId, val){
+    window.submitRatingRealtime(djId,val);
+  }
+
+  // initial populate select and ensure DJ docs exist (from embedded DJs array)
+  (async function seedDJs(){
+    if(window.DJs && window.DJs.length){
+      for(const d of window.DJs){
+        const djRef = doc(db,'djs',d.id);
+        await setDoc(djRef, { name: d.name, img: d.img, desc: d.desc }, { merge: true });
+      }
+    }
+    // populate admin select if logged in
+    if(auth.currentUser) populateAdminDJs();
+  })();
+
+  // Cleanup: when dedicatoria expires, meta.activeDed should be cleared (client-side best-effort by any admin client)
+  // We'll run a periodic cleaner only on admin clients (not guaranteed but simple)
+  setInterval(async ()=>{
+    const metaSnap = await getDoc(metaDoc);
+    if(metaSnap.exists()){
+      const data = metaSnap.data();
+      if(data.activeDed){
+        const dedRef = doc(db, 'dedicatorias', data.activeDed);
+        const dedSnap = await getDoc(dedRef);
+        if(dedSnap.exists()){
+          const dd = dedSnap.data();
+          const startMs = dd.createdAt && dd.createdAt.toMillis ? dd.createdAt.toMillis() : Date.now();
+          const dur = dd.duration || 60;
+          if(Date.now() - startMs > dur*1000){
+            await setDoc(metaDoc, { activeDed: null }, { merge: true });
+          }
+        } else {
+          await setDoc(metaDoc, { activeDed: null }, { merge: true });
+        }
+      }
+    }
+  }, 5000);
+
+</script>
+
+</body>
+</html>
+
+
